@@ -2,7 +2,7 @@
 
 - **计划基线：4 周**
 - **前置条件：产品方案 v3.0 已封版**
-- **阶段性质：设计冻结 + 风险消除，不追求完整产品功能**
+- **阶段性质：实施级技术设计冻结 + 风险消除，不追求完整产品功能**
 
 ## 1. 阶段目标
 
@@ -10,11 +10,12 @@
 2. 完成 M0 必需的 12 个 ADR；
 3. 对进程边界、持久化、恢复、Secret、Provider Streaming、Tool/Effect、中文检索、Evidence 定位、Backup、签名更新等高风险链路做可执行 PoC；
 4. 建立代码仓库、CI、测试、代码生成、日志脱敏、性能基准和故障注入基础设施；
-5. 证明不可削减项可行，或在进入 M1 前主动缩减无法治理的 P0 能力。
+5. 证明不可削减项可行，或在进入 M1 前主动缩减无法治理的 P0 能力；
+6. 向 UX0 提供可评审的产品场景、进程/状态约束、RPC/Event 草案和 UI 技术约束，使设计工作可与 M0 后半段并行。
 
 ## 2. 本阶段可改范围
 
-允许通过 ADR 确定：仓库结构、构建工具、Go/Node 版本、Connect 本地 Transport 细节、SQLite Driver、迁移工具、React 状态管理、日志框架、Keychain 库、Parser/FTS 方案、签名更新供应商、Backup 参数、测试框架和参考硬件。
+允许通过 ADR 确定：仓库结构、构建工具、Go/Node 版本、Connect 本地 Transport 细节、SQLite Driver、迁移工具、React 状态管理、日志框架、Keychain 库、Parser/FTS 方案、签名更新供应商、Backup 参数、测试框架和参考硬件。M0 还可以验证窗口、主题、组件库、流式渲染、Visual Regression 和 Accessibility 工具链的技术可行性，但不在本阶段完成最终视觉方案。
 
 不得改变：Electron + React/TypeScript、独立 Go Core、Core 唯一写入者、认证 RPC、Renderer 不接触 Secret/DB、SQLite + 不可变内容包、Trust Gateway、R4 禁用、无向量数据库/持久 Embedding、单 Assistant MVP。
 
@@ -24,6 +25,7 @@ M0 必须在仓库中形成以下实施级文档的 v0.1 或更高版本：
 
 ```text
 docs/product/MVP_PRD.md
+docs/design/UI_TECHNICAL_CONSTRAINTS.md
 docs/architecture/TECHNICAL_ARCHITECTURE.md
 docs/architecture/DOMAIN_MODEL_AND_STATE_MACHINES.md
 docs/contracts/RPC_EVENT_ADAPTER_CONTRACTS.md
@@ -31,7 +33,7 @@ docs/data/DATA_SCHEMA_AND_CONTENT_PACKAGE.md
 docs/security/THREAT_MODEL_AND_SECURITY_POLICY.md
 docs/test/TEST_AND_BENCHMARK_SPEC.md
 docs/operations/RELEASE_BACKUP_RECOVERY.md
-docs/roadmap/M0_M5_IMPLEMENTATION_ROADMAP.md
+docs/roadmap/M0_UX0_M5_IMPLEMENTATION_ROADMAP.md
 docs/adr/ADR-001 ... ADR-012
 ```
 
@@ -57,6 +59,7 @@ docs/adr/ADR-001 ... ADR-012
 | M0-14 | 签名、更新与跨平台流水线 PoC | macOS Signed Build、Windows build pipeline、Update Manifest 签名验证 | 篡改包/Manifest 被拒绝；Desktop/Core 同包版本握手 | CI 产物验证；签名负向测试；版本不兼容测试 |
 | M0-15 | Threat Model、日志和性能 Harness | Threat Model、STRIDE/攻击面、Redaction、Reference Hardware、基准命令 | 覆盖 XSS、IPC、路径、SSRF、MCP、Memory、更新、备份；性能可重复采样 | 安全用例跑通；日志敏感信息测试；基准方差记录 |
 | M0-16 | ADR 完成与 Gate 报告 | ADR-001～012、PoC 决策、风险台账、M0 Gate | 每个 PoC 有 ADOPT/REWORK/REJECT；无“以后再决定”的阻断性空白 | 文档链接完整性；Gate 复核；架构一致性检查 |
+| M0-17 | UX0 技术约束与设计输入交付 | `UI_TECHNICAL_CONSTRAINTS.md`、M0-02/03/04/05 评审版本、窗口/状态/Event/安全约束、可行性 Spike 结论 | UX0 能明确知道可用数据、状态来源、窗口限制、不可暴露内容和实现风险；不提前冻结视觉 | Product/UX/Frontend 联合走查；状态/事件抽样映射；长内容/流式/多窗口 Spike |
 
 ## 5. M0 必须完成的 ADR
 
@@ -96,7 +99,9 @@ M0 Gate 必须全部满足：
 - [ ] macOS 签名链与 Windows 构建流水线可行；
 - [ ] Update Manifest 篡改被拒绝；
 - [ ] Threat Model 无未处置的 Critical 架构缺口；
-- [ ] 所有 PoC 有明确采纳结论。
+- [ ] 所有 PoC 有明确采纳结论；
+- [ ] `UI_TECHNICAL_CONSTRAINTS.md` 已评审，UX0 所需的 M0-02/03/04/05 草案和技术输入可追踪；
+- [ ] 已明确 M0 与 UX0 的并行边界，M0 PASS 不被误认为可以跳过 UX0 直接进入 M1。
 
 任一以下情况为硬阻断：Core 无法可靠独占写入；Commit 后数据丢失；Renderer 可读 Secret/DB；Tool 可绕过 Trust；中文检索不具备基础召回；Backup 不能验证完整性；签名更新不可验证；需要退回 Electron Main 单体；P0 Tool 无法生成清晰 Effect Descriptor；安全依赖模型自我判断。
 
@@ -117,10 +122,11 @@ M0 Gate 必须全部满足：
 ### 人工/评审
 
 - 架构、Threat Model、ADR 和数据语义走查；
+- Product/UX/Frontend 对 UI 技术约束、状态/Event 可视化边界和设计输入做联合走查；
 - 首次安装与进程树检查；
 - DevTools/XSS 攻击面检查；
 - PoC 生产化决策评审。
 
 ## 8. 阶段输出
 
-阶段结束必须提交：`M0_GATE.md`、ADR 索引、PoC 结果、测试证据索引、已知风险、M1 的兼容接口清单。未通过 Gate 时只允许修复 M0，不进入 M1 功能开发。
+阶段结束必须提交：`M0_GATE.md`、ADR 索引、PoC 结果、测试证据索引、已知风险、`UI_TECHNICAL_CONSTRAINTS.md`、UX0/M1 的兼容接口清单。M0 未通过时只允许修复 M0；M0 通过但 UX0 未通过时，也不得进入 M1 产品化开发。

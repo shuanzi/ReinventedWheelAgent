@@ -1,31 +1,45 @@
 {
-  "package_version": "v1.0",
+  "package_version": "v1.1",
   "baseline": "AI Agent 桌面应用产品方案主文档 v3.0",
+  "change_summary": "Add UX0 UI/UX design and handoff gate; M1 requires M0 PASS and UX0 PASS",
   "phases": [
     {
       "id": "M0",
-      "file": "01_Phase_M0_工程定义_技术设计与高风险PoC.md"
+      "file": "01_Phase_M0_工程定义_技术设计与高风险PoC.md",
+      "can_overlap_with": ["UX0"]
+    },
+    {
+      "id": "UX0",
+      "file": "02_Phase_UX0_UIUX方案设计与交付基线.md",
+      "start_after_tasks": ["M0-02", "M0-03", "M0-04", "M0-05"],
+      "can_overlap_with": ["M0"]
     },
     {
       "id": "M1",
-      "file": "02_Phase_M1_Ask_Assistant垂直切片.md"
+      "file": "03_Phase_M1_Ask_Assistant垂直切片.md",
+      "requires_gates": ["M0", "UX0"]
     },
     {
       "id": "M2",
-      "file": "03_Phase_M2_Act_Safely_Durable_Execution与Trust.md"
+      "file": "04_Phase_M2_Act_Safely_Durable_Execution与Trust.md",
+      "requires_gates": ["M1"]
     },
     {
       "id": "M3",
-      "file": "04_Phase_M3_Research_and_Deliver.md"
+      "file": "05_Phase_M3_Research_and_Deliver.md",
+      "requires_gates": ["M2"]
     },
     {
       "id": "M4",
-      "file": "05_Phase_M4_Remember_and_Repeat.md"
+      "file": "06_Phase_M4_Remember_and_Repeat.md",
+      "requires_gates": ["M3"]
     },
     {
       "id": "M5",
-      "file": "06_Phase_M5_Hardening_and_Release.md"
+      "file": "07_Phase_M5_Hardening_and_Release.md",
+      "requires_gates": ["M4"]
     }
   ],
-  "codex_prompt": "08_CODEX_MASTER_PROMPT.md"
+  "traceability_matrix": "08_需求追踪与阶段验收矩阵.md",
+  "codex_prompt": "09_CODEX_MASTER_PROMPT.md"
 }
