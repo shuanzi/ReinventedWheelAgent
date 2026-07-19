@@ -1,0 +1,31 @@
+{
+  "package_version": "v1.0",
+  "baseline": "AI Agent 桌面应用产品方案主文档 v3.0",
+  "phases": [
+    {
+      "id": "M0",
+      "file": "01_Phase_M0_工程定义_技术设计与高风险PoC.md"
+    },
+    {
+      "id": "M1",
+      "file": "02_Phase_M1_Ask_Assistant垂直切片.md"
+    },
+    {
+      "id": "M2",
+      "file": "03_Phase_M2_Act_Safely_Durable_Execution与Trust.md"
+    },
+    {
+      "id": "M3",
+      "file": "04_Phase_M3_Research_and_Deliver.md"
+    },
+    {
+      "id": "M4",
+      "file": "05_Phase_M4_Remember_and_Repeat.md"
+    },
+    {
+      "id": "M5",
+      "file": "06_Phase_M5_Hardening_and_Release.md"
+    }
+  ],
+  "codex_prompt": "08_CODEX_MASTER_PROMPT.md"
+}
